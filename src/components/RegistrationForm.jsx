@@ -1,17 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import StyledButton from './StyledButton';
 import './RegistrationForm.css';
 
-function RegistrationForm() {
+function RegistrationForm({ 
+  onAddStudent, 
+  editingStudent, 
+  onUpdateStudent, 
+  onCancelEdit 
+}) {
   const [formData, setFormData] = useState({
-    fullName: '',
+    name: '',
     studentId: '',
     course: '',
     email: '',
-    password: ''
+    year: ''
   });
   const [errors, setErrors] = useState({});
   const [submitStatus, setSubmitStatus] = useState('');
+
+
+  useEffect(() => {
+    if (editingStudent) {
+      setFormData({
+        name: editingStudent.name || '',
+        studentId: editingStudent.studentId || '',
+        course: editingStudent.course || '',
+        email: editingStudent.email || '',
+        year: editingStudent.year || ''
+      });
+      setSubmitStatus('');
+    }
+  }, [editingStudent]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -22,18 +41,22 @@ function RegistrationForm() {
     if (submitStatus) setSubmitStatus('');
   };
 
-  
   const validate = () => {
     const newErrors = {};
-    const { fullName, studentId, course, email, password } = formData;
+    const { name, studentId, course, email, year } = formData;
 
-    if (!fullName.trim()) newErrors.fullName = 'Full name is required';
+    if (!name.trim()) newErrors.name = 'Name is required';
+    else if (name.trim().length < 2) newErrors.name = 'Name must be at least 2 characters';
+
     if (!studentId.trim()) newErrors.studentId = 'Student ID is required';
+    else if (studentId.trim().length < 3) newErrors.studentId = 'Student ID must be at least 3 characters';
+
     if (!course.trim()) newErrors.course = 'Course is required';
+
     if (!email.trim()) newErrors.email = 'Email is required';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) newErrors.email = 'Enter a valid email address';
-    if (!password) newErrors.password = 'Password is required';
-    else if (password.length < 6) newErrors.password = 'Password must be at least 6 characters';
+
+    if (!year.trim()) newErrors.year = 'Year is required';
 
     return newErrors;
   };
@@ -46,21 +69,40 @@ function RegistrationForm() {
       setSubmitStatus('');
       return;
     }
+    
+    if (editingStudent) {
+      
+      onUpdateStudent({ ...formData, id: editingStudent.id });
+      setSubmitStatus(' Student updated successfully!');
+    } else {
+    
+      onAddStudent(formData);
+      setSubmitStatus(' Student added successfully!');
+    }
+    
     setErrors({});
-    setSubmitStatus('✅ Registration successful!');
-    setFormData({ fullName: '', studentId: '', course: '', email: '', password: '' });
+    setFormData({ name: '', studentId: '', course: '', email: '', year: '' });
   };
 
   const handleReset = () => {
-    setFormData({ fullName: '', studentId: '', course: '', email: '', password: '' });
+    setFormData({ name: '', studentId: '', course: '', email: '', year: '' });
     setErrors({});
     setSubmitStatus('');
+    if (editingStudent) {
+      onCancelEdit();
+    }
   };
 
   return (
     <div className="registration-card">
-      <h2 className="form-title">Student Registration Form</h2>
-      <p className="form-subtitle">Please complete the form below.</p>
+      <h2 className="form-title">
+        {editingStudent ? ' Edit Student' : ' Add New Student'}
+      </h2>
+      <p className="form-subtitle">
+        {editingStudent 
+          ? 'Update the student details below' 
+          : 'Fill in the details to register a student'}
+      </p>
       
       {submitStatus && (
         <div className="alert success">{submitStatus}</div>
@@ -68,17 +110,17 @@ function RegistrationForm() {
 
       <form onSubmit={handleSubmit} noValidate>
         <div className="form-group">
-          <label htmlFor="fullName">Full Name</label>
+          <label htmlFor="name">Full Name</label>
           <input
             type="text"
-            id="fullName"
-            name="fullName"
-            className={errors.fullName ? 'error' : ''}
+            id="name"
+            name="name"
+            className={errors.name ? 'error' : ''}
             placeholder="Enter full name"
-            value={formData.fullName}
+            value={formData.name}
             onChange={handleChange}
           />
-          {errors.fullName && <span className="error-text">{errors.fullName}</span>}
+          {errors.name && <span className="error-text">{errors.name}</span>}
         </div>
 
         <div className="form-group">
@@ -109,6 +151,7 @@ function RegistrationForm() {
             <option value="Information Technology">Information Technology</option>
             <option value="Engineering">Computer Engineering</option>
             <option value="Business">Nursing</option>
+   
           </select>
           {errors.course && <span className="error-text">{errors.course}</span>}
         </div>
@@ -128,26 +171,29 @@ function RegistrationForm() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="password">Password</label>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            className={errors.password ? 'error' : ''}
-            placeholder="Enter password"
-            value={formData.password}
+          <label htmlFor="year">Year Level</label>
+          <select
+            id="year"
+            name="year"
+            className={errors.year ? 'error' : ''}
+            value={formData.year}
             onChange={handleChange}
-          />
-          {errors.password && <span className="error-text">{errors.password}</span>}
+          >
+            <option value="">Select year</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+          {errors.year && <span className="error-text">{errors.year}</span>}
         </div>
 
-       
         <div className="form-actions">
           <StyledButton variant="primary" type="submit">
-            Submit
+            {editingStudent ? ' Update Student' : ' Add Student'}
           </StyledButton>
           <StyledButton variant="outline" type="button" onClick={handleReset}>
-            Reset
+            {editingStudent ? ' Cancel' : ' Cancel'}
           </StyledButton>
         </div>
       </form>

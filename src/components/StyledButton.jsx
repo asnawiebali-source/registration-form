@@ -10,7 +10,10 @@ function StyledButton({
 }) {
   const variantClasses = {
     primary: 'btn-primary',
-    outline: 'btn-outline'
+    secondary: 'btn-secondary',
+    outline: 'btn-outline',
+    danger: 'btn-danger',
+    success: 'btn-success'
   };
 
   const baseClass = 'styled-button';

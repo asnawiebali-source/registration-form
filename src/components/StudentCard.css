@@ -1,0 +1,62 @@
+.student-card {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 20px;
+    transition: all 0.3s ease;
+  }
+  
+  .student-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  
+  .student-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  
+  .student-name {
+    color: #2c3e50;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+  }
+  
+  .student-year {
+    background: #3498db;
+    color: white;
+    padding: 2px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  
+  .student-details {
+    margin-bottom: 16px;
+  }
+  
+  .student-details p {
+    margin: 4px 0;
+    color: #555;
+    font-size: 0.9rem;
+  }
+  
+  .student-details .label {
+    font-weight: 600;
+    color: #2c3e50;
+  }
+  
+  .student-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  
+  .student-actions button {
+    min-width: auto;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+  }
